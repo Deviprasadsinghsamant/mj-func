@@ -3,15 +3,10 @@
 
 import * as admin from "firebase-admin";
 import type { Request, Response, NextFunction } from "express";
-
-export type UserRole = "admin" | "staff" | "student" | "public";
+import type { UserRole, AuthUser } from "../../../../shared/types";
 
 export interface AuthRequest extends Request {
-    user?: {
-        uid: string;
-        email: string;
-        role: UserRole;
-    };
+    user?: AuthUser;
 }
 
 /**
@@ -35,7 +30,8 @@ export async function verifyAuth(
         const decoded = await admin.auth().verifyIdToken(token);
         req.user = {
             uid: decoded.uid,
-            email: decoded.email ?? "",
+            email: decoded.email ?? null,
+            displayName: decoded.name ?? null,
             role: (decoded.role as UserRole) ?? "public",
         };
         next();
